@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BINGO LIVE | Google Auth</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --neon-purple: #9d00ff; --neon-blue: #00d4ff; --dark-space: #020204; --glass: rgba(255,255,255,0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--dark-space); color: #fff; font-family: 'Orbitron', 'Noto Sans Arabic', sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, #1a1a2e 0%, #020204 100%); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .login-card { background: var(--glass); padding: 40px; border-radius: 30px; border: 1px solid var(--neon-blue); backdrop-filter: blur(10px); text-align: center; }
+        .google-btn { background: white; color: black; border: none; padding: 12px 25px; border-radius: 50px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-top: 20px; transition: 0.3s; }
+        .google-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--neon-blue); }
+
+        /* Header */
+        nav { height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.8); }
+        .logo { font-size: 1.5rem; font-weight: 900; color: var(--neon-blue); }
+
+        /* Layout */
+        .super-layout { flex: 1; display: flex; flex-direction: column; padding: 10px; gap: 10px; overflow: hidden; }
+        @media (min-width: 1024px) { .super-layout { flex-direction: row; padding: 20px; } .cyber-chat { width: 400px; } }
+
+        /* Player */
+        .ultra-player { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 20px; border: 1px solid var(--neon-blue); overflow: hidden; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Chat */
+        .cyber-chat { flex: 1; background: var(--glass); border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; overflow: hidden; }
+        #chat-scroller { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .cyber-msg { background: rgba(255,255,255,0.02); padding: 10px; border-radius: 12px; font-size: 0.85rem; border-right: 3px solid var(--neon-blue); }
+        .u-name { font-weight: 900; font-size: 0.75rem; margin-bottom: 3px; display: block; }
+        .rank-badge { background: var(--neon-purple); color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.6rem; margin-left: 5px; }
+
+        /* Footer */
+        .stats-footer { padding: 10px 20px; background: rgba(0,0,0,0.5); display: flex; justify-content: space-between; font-size: 0.7rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .input-wrap { padding: 10px; display: flex; gap: 5px; background: #000; border-top: 1px solid var(--neon-purple); }
+        input { flex: 1; background: transparent; border: none; color: white; padding: 10px; outline: none; }
+        .btn-send { background: var(--neon-purple); border: none; color: white; padding: 0 20px; border-radius: 10px; cursor: pointer; font-weight: 900; }
+
+        ::-webkit-scrollbar { width: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h1 style="color: var(--neon-blue); margin-bottom: 10px;">BINGO HUB</h1>
+            <p style="font-size: 0.8rem; opacity: 0.8;">سجل دخولك لبدء المشاهدة والدردشة</p>
+            <button class="google-btn" onclick="signInWithGoogle()">
+                <img src="https://www.google.com/favicon.ico" width="18">
+                Login with Google
+            </button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">BINGO</div>
+        <div style="color: #ff007a; font-size: 0.7rem; font-weight: 900;">LIVE: <span id="v-count">0</span></div>
+    </nav>
+
+    <div class="super-layout">
+        <div style="flex:1">
+            <div class="ultra-player">
+                <iframe src="https://lvpr.tv?v=11f9rtgcap1x4aog&autoplay=1&muted=1&lowLatency=true&constantDelay=true"></iframe>
+            </div>
+            <div style="display:flex; justify-content:center; gap:15px; margin-top:15px;">
+                <button onclick="sendReact('🔥')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">🔥</button>
+                <button onclick="sendReact('❤️')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">❤️</button>
+                <button onclick="sendReact('💎')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">💎</button>
+            </div>
+        </div>
+
+        <aside class="cyber-chat">
+            <div id="chat-scroller"></div>
+            <div class="stats-footer">
+                <div>RANK: <span id="user-rank">-</span></div>
+                <div style="color:gold">COINS: <span id="user-coins">0</span> 🪙</div>
+            </div>
+            <div class="input-wrap">
+                <input type="text" id="ultra-input" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter')emit()">
+                <button class="btn-send" onclick="emit()">SEND</button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
